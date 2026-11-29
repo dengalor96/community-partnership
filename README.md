@@ -313,3 +313,19 @@ Push إذا كنت تستخدم GitHub Desktop. 3. سيعيد GitHub Pages نش�
 يستخدم التطبيق اسم المتدرب وإجاباته لحساب النتيجة فقط. لا يتطلب حساباً
 ولا يرسل بيانات التقييم إلى خادم خارجي. يُفضّل عدم استخدام جهاز مشترك إذا
 كان المتدرب لا يرغب في أن يطّلع مستخدم آخر لنفس المتصفح على بيانات جلسته.
+
+------------------------------------------------------------------------
+
+## Redesign notes (v2)
+
+-   New navy / royal blue / orange design system (`css/style.css`), mobile-first, RTL/LTR via logical properties.
+-   New app icons in `assets/icons/` (`any` + `maskable` versions, plus `apple-touch-icon.png`) and a new hero illustration `assets/community-network.svg`.
+-   Result image (1080 × 1350) redesigned in `js/image-generator.js`.
+-   Service worker cache bumped to `connect-workshop-v2` and the new assets added to the app shell. Questions, scoring, WhatsApp sharing and translations logic are unchanged.
+
+## ملاحظات التحديث (v2)
+
+-   هوية بصرية جديدة (كحلي + أزرق ملكي + برتقالي) وتصميم متجاوب يبدأ من الهاتف.
+-   أيقونات جديدة للتطبيق داخل `assets/icons/` مع نسخة `maskable`.
+-   تصميم جديد لصورة النتيجة بنفس المقاس 1080 × 1350.
+-   تم رفع إصدار الكاش إلى `connect-workshop-v2`؛ لم يتغير منطق الأسئلة أو حساب النتيجة أو مشاركة واتساب.

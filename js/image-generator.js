@@ -1,34 +1,152 @@
-window.createResultImage = async function(result, lang) {
-  const canvas = document.getElementById("resultCanvas");
-  const ctx = canvas.getContext("2d");
-  const ar = lang === "ar";
-  const W=1080,H=1350;
-  ctx.clearRect(0,0,W,H);
-  const bg=ctx.createLinearGradient(0,0,W,H); bg.addColorStop(0,"#18243f");bg.addColorStop(.58,"#354168");bg.addColorStop(1,"#8064a2");
-  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
-  ctx.fillStyle="rgba(230,183,192,.10)";ctx.beginPath();ctx.arc(970,130,260,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle="rgba(255,255,255,.06)";ctx.beginPath();ctx.arc(80,1200,300,0,Math.PI*2);ctx.fill();
-  ctx.strokeStyle="rgba(255,255,255,.15)";ctx.lineWidth=2;ctx.beginPath();ctx.arc(540,620,350,0,Math.PI*2);ctx.stroke();
-  ctx.fillStyle="#e6b7c0";ctx.font="700 28px Alexandria, sans-serif";ctx.textAlign="center";ctx.fillText("C O N N E C T",540,110);
-  ctx.fillStyle="#fff";ctx.font="600 37px Alexandria, sans-serif";ctx.fillText(ar?"ورشة الشراكة والتشبيك المجتمعي":"Community Partnership & Networking",540,190);
-  ctx.font="500 27px Alexandria, sans-serif";ctx.fillStyle="#ddd5e9";ctx.fillText(ar?"تقرير التقييم":"WORKSHOP ASSESSMENT REPORT",540,238);
-  // Main white card
-  roundRect(ctx,80,300,920,830,36,"#ffffff");
-  ctx.fillStyle="#8064a2";ctx.font="700 24px Alexandria, sans-serif";ctx.textAlign="center";ctx.fillText(ar?(result.type==="pre"?"التقييم القبلي":"التقييم البعدي"):(result.type==="pre"?"PRE-WORKSHOP ASSESSMENT":"POST-WORKSHOP ASSESSMENT"),540,375);
-  ctx.fillStyle="#8a8998";ctx.font="500 21px Alexandria, sans-serif";ctx.fillText(ar?"اسم المتدرب":"PARTICIPANT",540,445);
-  ctx.fillStyle="#18243f";ctx.font="700 40px Alexandria, sans-serif";ctx.fillText(result.name,540,505);
-  // score circle
-  ctx.beginPath();ctx.arc(540,700,125,0,Math.PI*2);ctx.fillStyle="#f2edf7";ctx.fill();
-  ctx.beginPath();ctx.arc(540,700,125,-Math.PI/2,-Math.PI/2+Math.PI*2*result.score/100);ctx.strokeStyle="#c98291";ctx.lineWidth=17;ctx.lineCap="round";ctx.stroke();
-  ctx.fillStyle="#18243f";ctx.font="700 67px Alexandria, sans-serif";ctx.fillText(result.score+"%",540,720);
-  ctx.fillStyle="#9993a4";ctx.font="500 17px Alexandria, sans-serif";ctx.fillText(ar?"النتيجة النهائية":"FINAL SCORE",540,760);
-  const stats=[{n:result.correct,l:ar?"إجابات صحيحة":"CORRECT ANSWERS",c:"#31866d"},{n:result.incorrect,l:ar?"إجابات خاطئة":"INCORRECT ANSWERS",c:"#c66c78"},{n:result.total,l:ar?"إجمالي الأسئلة":"TOTAL QUESTIONS",c:"#8064a2"}];
-  stats.forEach((s,i)=>{const x=190+i*350;roundRect(ctx,x,865,300,110,20,"#f7f5fa");ctx.fillStyle=s.c;ctx.font="700 39px Alexandria, sans-serif";ctx.fillText(String(s.n),x+150,915);ctx.fillStyle="#777b8c";ctx.font="500 14px Alexandria, sans-serif";ctx.fillText(s.l,x+150,948)});
-  const msg=result.score>50?(ar?"أداء رائع! استمر في بناء العلاقات والتعاون وصناعة التغيير الإيجابي.":"Excellent progress! Keep connecting, collaborating, and creating positive change."):(ar?"كل خطوة فرصة للتعلم. واصل تطوير معرفتك، فخطوتك القادمة تبدأ هنا!":"Every step is an opportunity to learn. Keep building your knowledge!");
-  ctx.fillStyle="#4d5367";ctx.font="500 20px Alexandria, sans-serif";wrapText(ctx,msg,540,1035,760,34);
-  ctx.fillStyle="#b7b1c2";ctx.font="500 15px Alexandria, sans-serif";ctx.fillText(new Date(result.date).toLocaleDateString(ar?"ar-EG":"en-GB"),540,1180);
-  ctx.fillStyle="#e6b7c0";ctx.font="600 18px Alexandria, sans-serif";ctx.fillText(ar?"تواصل • تعاون • اصنع التغيير":"CONNECT • COLLABORATE • CREATE CHANGE",540,1260);
-  return new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
-};
-function roundRect(ctx,x,y,w,h,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
-function wrapText(ctx,text,x,y,maxWidth,lineHeight){const words=text.split(" ");let line="",lines=[];for(const word of words){const test=line?line+" "+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);lines.forEach((l,i)=>ctx.fillText(l,x,y+i*lineHeight))}
+(() => {
+  const C = {
+    navy: "#172B4D", blue: "#2457A6", orange: "#F28C28", sky: "#EAF2FC", white: "#FFFFFF",
+    text: "#263238", muted: "#55657A", green: "#249B62", red: "#D94A4A", line: "#7FA3DB", onNavy: "#C9D8F0"
+  };
+  const FONT = 'Alexandria, "Segoe UI", Tahoma, Arial, sans-serif';
+
+  function rr(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function fillRR(ctx, x, y, w, h, r, color) { ctx.fillStyle = color; rr(ctx, x, y, w, h, r); ctx.fill(); }
+  function circle(ctx, x, y, r, color) { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); }
+
+  function font(weight, size) { return `${weight} ${size}px ${FONT}`; }
+
+  // Draw text and shrink it until it fits maxW
+  function fitText(ctx, text, x, y, weight, size, maxW, color) {
+    let s = size;
+    ctx.font = font(weight, s);
+    while (ctx.measureText(text).width > maxW && s > 18) { s -= 2; ctx.font = font(weight, s); }
+    ctx.fillStyle = color;
+    ctx.fillText(text, x, y);
+  }
+
+  function wrapLines(ctx, text, maxW) {
+    const words = text.split(" "); const lines = []; let line = "";
+    for (const w of words) {
+      const test = line ? line + " " + w : w;
+      if (ctx.measureText(test).width > maxW && line) { lines.push(line); line = w; } else line = test;
+    }
+    if (line) lines.push(line);
+    return lines;
+  }
+
+  function drawMark(ctx, cx, cy, size) {
+    fillRR(ctx, cx - size / 2, cy - size / 2, size, size, size * 0.27, C.blue);
+    const u = size / 48, nodes = [[-13, -13], [13, -13], [-13, 13], [13, 13]];
+    ctx.strokeStyle = C.line; ctx.lineWidth = 2.5 * u; ctx.lineCap = "round";
+    nodes.forEach(([dx, dy]) => { ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + dx * u, cy + dy * u); ctx.stroke(); });
+    nodes.forEach(([dx, dy]) => circle(ctx, cx + dx * u, cy + dy * u, 4.5 * u, C.white));
+    circle(ctx, cx, cy, 8.5 * u, C.white);
+    circle(ctx, cx, cy, 7 * u, C.orange);
+  }
+
+  window.createResultImage = async function (result, lang) {
+    const canvas = document.getElementById("resultCanvas");
+    const ctx = canvas.getContext("2d");
+    const ar = lang === "ar";
+    const W = 1080, H = 1350;
+
+    try {
+      await Promise.all([400, 600, 700, 800].map(w => document.fonts.load(`${w} 24px Alexandria`, "Aaع")));
+    } catch (e) { /* fall back to system fonts */ }
+
+    ctx.save();
+    ctx.clearRect(0, 0, W, H);
+    ctx.direction = ar ? "rtl" : "ltr";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+
+    // Background
+    ctx.fillStyle = C.navy; ctx.fillRect(0, 0, W, H);
+    circle(ctx, 980, 70, 240, "rgba(36,87,166,.40)");
+    circle(ctx, 30, 1310, 290, "rgba(36,87,166,.28)");
+    ctx.fillStyle = C.orange; ctx.fillRect(0, 0, W, 12);
+
+    // Header
+    drawMark(ctx, 540, 118, 96);
+    fitText(ctx, ar ? "ورشة الشراكة والتشبيك المجتمعي" : "Community Partnership & Networking", 540, 250, 700, 46, 900, C.white);
+    ctx.font = font(400, 27); ctx.fillStyle = C.onNavy;
+    ctx.fillText(ar ? "تقرير التقييم" : "Workshop assessment report", 540, 298);
+
+    // Card
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,.28)"; ctx.shadowBlur = 40; ctx.shadowOffsetY = 16;
+    fillRR(ctx, 70, 350, 940, 860, 40, C.white);
+    ctx.restore();
+
+    // Assessment type chip
+    const typeLabel = ar ? (result.type === "pre" ? "التقييم القبلي" : "التقييم البعدي") : (result.type === "pre" ? "Pre-workshop assessment" : "Post-workshop assessment");
+    ctx.font = font(600, 26);
+    const chipW = ctx.measureText(typeLabel).width + 72;
+    fillRR(ctx, 540 - chipW / 2, 389, chipW, 54, 27, C.sky);
+    ctx.fillStyle = C.blue; ctx.fillText(typeLabel, 540, 426);
+
+    // Participant
+    ctx.font = font(500, 23); ctx.fillStyle = C.muted;
+    ctx.fillText(ar ? "اسم المتدرب" : "Participant", 540, 497);
+    fitText(ctx, result.name, 540, 562, 700, 46, 820, C.navy);
+    ctx.fillStyle = "#D6E1F0"; ctx.fillRect(110, 600, 860, 2);
+
+    // Score ring
+    const cx = 540, cy = 745, R = 106;
+    ctx.lineWidth = 24; ctx.lineCap = "round";
+    ctx.strokeStyle = C.sky; ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+    if (result.score > 0) {
+      ctx.strokeStyle = C.orange; ctx.beginPath();
+      ctx.arc(cx, cy, R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * result.score / 100); ctx.stroke();
+    }
+    ctx.direction = "ltr";
+    ctx.font = font(800, 62); ctx.fillStyle = C.navy; ctx.fillText(result.score + "%", cx, cy + 20);
+    ctx.direction = ar ? "rtl" : "ltr";
+    ctx.font = font(500, 21); ctx.fillStyle = C.muted; ctx.fillText(ar ? "النتيجة النهائية" : "Final score", cx, cy + 56);
+
+    // Stats
+    const stats = [
+      { n: result.correct, l: ar ? "إجابات صحيحة" : "Correct answers", c: C.green, bg: "#E8F6EF" },
+      { n: result.incorrect, l: ar ? "إجابات خاطئة" : "Incorrect answers", c: C.red, bg: "#FCEBEB" },
+      { n: result.total, l: ar ? "إجمالي الأسئلة" : "Total questions", c: C.blue, bg: C.sky }
+    ];
+    const tileW = 270, gap = 25, startX = (W - (tileW * 3 + gap * 2)) / 2;
+    (ar ? stats.slice().reverse() : stats).forEach((s, i) => {
+      const x = startX + i * (tileW + gap);
+      fillRR(ctx, x, 905, tileW, 118, 22, s.bg);
+      ctx.direction = "ltr";
+      ctx.font = font(800, 46); ctx.fillStyle = s.c; ctx.fillText(String(s.n), x + tileW / 2, 963);
+      ctx.direction = ar ? "rtl" : "ltr";
+      ctx.font = font(500, 21); ctx.fillStyle = C.muted; ctx.fillText(s.l, x + tileW / 2, 1000);
+    });
+
+    // Motivation message
+    const pass = result.score > 50;
+    const msg = pass
+      ? (ar ? "أداء رائع! استمر في بناء العلاقات والتعاون وصناعة التغيير الإيجابي." : "Excellent progress! Keep connecting, collaborating, and creating positive change.")
+      : (ar ? "كل خطوة فرصة للتعلم. واصل تطوير معرفتك، فخطوتك القادمة تبدأ هنا!" : "Every step is an opportunity to learn. Keep building your knowledge!");
+    const bx = 110, by = 1050, bw = 860, bh = 136;
+    ctx.save();
+    rr(ctx, bx, by, bw, bh, 22); ctx.clip();
+    ctx.fillStyle = C.sky; ctx.fillRect(bx, by, bw, bh);
+    ctx.fillStyle = C.orange; ctx.fillRect(ar ? bx + bw - 10 : bx, by, 10, bh);
+    ctx.restore();
+    ctx.font = font(500, 25); ctx.fillStyle = C.navy;
+    const lines = wrapLines(ctx, msg, 740), lh = 38;
+    const firstY = by + bh / 2 - ((lines.length - 1) * lh) / 2 + 9;
+    lines.forEach((l, i) => ctx.fillText(l, bx + bw / 2, firstY + i * lh));
+
+    // Footer
+    ctx.font = font(500, 23); ctx.fillStyle = C.onNavy;
+    ctx.fillText(new Date(result.date).toLocaleDateString(ar ? "ar-EG" : "en-GB", { year: "numeric", month: "long", day: "numeric" }), 540, 1264);
+    ctx.font = font(600, 26); ctx.fillStyle = C.orange;
+    ctx.fillText(ar ? "تواصل · تعاون · اصنع التغيير" : "Connect · Collaborate · Create change", 540, 1308);
+
+    ctx.restore();
+    return new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+  };
+})();
