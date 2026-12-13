@@ -13,6 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="./css/platform.css">
 </head>
 <body>
   <!-- Icon sprite -->
@@ -71,25 +72,26 @@
       </div>
 
       <div class="welcome-panel">
-        <div class="panel-heading">
-          <div><span class="section-kicker" data-i18n="getStarted">Let's get started</span><h2 data-i18n="welcomeHeading">Welcome to your learning check-in</h2></div>
-          <div class="duration"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><span data-i18n="duration">About 3 minutes • 5 questions</span></div>
-        </div>
+        <div class="panel-heading"><div><span class="section-kicker" data-i18n="examsKicker">Choose an assessment</span><h2 data-i18n="examsHeading">Available assessments</h2></div></div>
+        <div class="assessment-cards" id="examList" aria-live="polite"></div>
+        <div class="privacy-note"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg><span data-i18n="privacyShort">Your answers stay on this device. No account or sensitive information is required.</span></div>
+      </div>
+    </section>
+
+    <!-- Participant info -->
+    <section class="screen" id="infoScreen" aria-label="Participant information">
+      <div class="welcome-panel">
+        <button class="text-button arrow-start" id="infoBack" type="button"><span data-i18n="backHome">Back to home</span></button>
+        <div class="panel-heading"><div><span class="section-kicker" id="infoCategory"></span><h2 id="infoTitle"></h2><p class="field-hint" id="infoDesc"></p></div><div class="duration"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><span id="infoMeta"></span></div></div>
         <label class="field-label" for="participantName" data-i18n="nameLabel">Your name</label>
-        <input id="participantName" class="name-input" type="text" maxlength="70" autocomplete="name" placeholder="Enter your full name" data-i18n-placeholder="namePlaceholder" aria-describedby="nameHint nameError">
+        <input id="participantName" class="name-input" type="text" maxlength="70" autocomplete="name" data-i18n-placeholder="namePlaceholder" aria-describedby="nameHint nameError">
         <p class="field-error" id="nameError" role="alert"></p>
         <p class="field-hint" id="nameHint" data-i18n="nameHint">Your name will appear on your personal result report.</p>
-        <div class="assessment-cards">
-          <button class="assessment-card pre-card" id="startPre" type="button">
-            <span class="card-icon" aria-hidden="true"><svg class="icon" style="width:28px;height:28px"><use href="#i-clipboard"/></svg></span>
-            <span class="card-content"><strong data-i18n="preTitle">Pre-Workshop Assessment</strong><small data-i18n="preDesc">Check your starting knowledge before the workshop.</small><span class="card-cta arrow-end"><span data-i18n="startPre">Start pre-test</span></span></span>
-          </button>
-          <button class="assessment-card post-card" id="startPost" type="button">
-            <span class="card-icon" aria-hidden="true"><svg class="icon" style="width:28px;height:28px"><use href="#i-badge"/></svg></span>
-            <span class="card-content"><strong data-i18n="postTitle">Post-Workshop Assessment</strong><small data-i18n="postDesc">Reflect on what you have learned and achieved.</small><span class="card-cta arrow-end"><span data-i18n="startPost">Start post-test</span></span></span>
-          </button>
-        </div>
-        <div class="privacy-note"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg><span data-i18n="privacyShort">Your answers stay on this device. No account or sensitive information is required.</span></div>
+        <label class="field-label" for="participantOrg" data-i18n="orgLabel">Organization / group (optional)</label>
+        <input id="participantOrg" class="name-input" type="text" maxlength="70" data-i18n-placeholder="orgPlaceholder">
+        <label class="field-label" for="participantId" data-i18n="idLabel">Participant ID (optional)</label>
+        <input id="participantId" class="name-input" type="text" maxlength="30" data-i18n-placeholder="idPlaceholder">
+        <button class="button button-primary arrow-end" id="startExam" type="button" style="margin-top:22px"><span data-i18n="startExam">Start assessment</span></button>
       </div>
     </section>
 
@@ -102,14 +104,16 @@
       <div class="quiz-layout">
         <aside class="quiz-aside">
           <span class="section-kicker" data-i18n="yourProgress">Your progress</span>
-          <div class="progress-number"><strong id="progressNumber">01</strong><span>/ 05</span></div>
+          <div class="progress-number"><strong id="progressNumber">01</strong><span id="progressTotal">/ 05</span></div>
           <div class="progress-track" id="progressTrack" role="progressbar" aria-valuemin="0" aria-valuemax="5" aria-valuenow="1"><span id="progressFill"></span></div>
+          <div class="duration timer-box hidden" id="timerBox" role="timer"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><span id="timerText">00:00</span></div>
           <p data-i18n="progressHint">Take your time. Choose the answer that best reflects your understanding.</p>
         </aside>
         <div class="question-card">
           <div class="question-meta"><span id="questionCount">Question 01 of 05</span><span class="question-chip" id="questionCategory">Partnership</span></div>
           <div class="question-icon" id="questionIcon" aria-hidden="true">🤝</div>
           <h2 id="questionText" tabindex="-1"></h2>
+          <p class="field-hint" id="selectHint"></p>
           <div class="answers-list" id="answersList"></div>
           <p class="validation-message" id="validationMessage" role="alert"></p>
           <div class="quiz-controls">
@@ -153,6 +157,7 @@
         <div class="motivation-box"><span class="motivation-star" aria-hidden="true">✦</span><p id="motivationText"></p></div>
         <div class="report-footer"><span data-i18n="footerMotto">Connect · Collaborate · Create change</span><span>Egypt · <span id="reportYear"></span></span></div>
       </article>
+      <div class="review-box hidden" id="reviewBox"><h3 data-i18n="reviewTitle">Answer review</h3><div id="reviewList"></div></div>
       <div class="result-actions">
         <button class="button button-primary" id="shareWhatsApp" type="button"><svg class="icon" aria-hidden="true"><use href="#i-share"/></svg><span data-i18n="shareWhatsApp">Share results via WhatsApp</span></button>
         <button class="button button-secondary" id="downloadImage" type="button"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span data-i18n="downloadImage">Download result image</span></button>
@@ -162,14 +167,14 @@
     </section>
   </main>
 
-  <footer class="site-footer"><span>© <span id="footerYear"></span> CONNECT Workshop</span><span data-i18n="footerPrivacy">Your privacy matters • Results are stored locally</span></footer>
+  <footer class="site-footer"><span>© <span id="footerYear"></span> CONNECT Workshop</span><span data-i18n="footerPrivacy">Your privacy matters • Results are stored locally</span><a href="./exam-builder.html" data-i18n="builderLink">Exam builder</a></footer>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <canvas id="resultCanvas" width="1080" height="1350" class="offscreen-canvas" aria-hidden="true"></canvas>
-  <script src="./js/questions.js"></script>
   <script src="./js/translations.js"></script>
+  <script src="./js/exam-manager.js"></script>
   <script src="./js/scoring.js"></script>
-  <script src="./js/image-generator.js"></script>
   <script src="./js/whatsapp.js"></script>
+  <script src="./js/image-generator.js"></script>
   <script src="./js/app.js"></script>
 </body>
 </html>
